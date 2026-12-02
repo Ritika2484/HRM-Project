@@ -1,6 +1,6 @@
-# Kudos360 – Employee Rewards & Recognition System
+# RECOGNIFY – Employee Rewards & Recognition System
 
-Kudos360 is an academic prototype for **HRM204 – Compensation Management** at **Lovely Professional University**. It demonstrates how transparent criteria, peer appreciation, badges, and flexible non-monetary rewards can support employee motivation and engagement.
+RECOGNIFY is an academic prototype for **HRM204 – Compensation Management** at **Lovely Professional University**. It demonstrates how transparent criteria, peer appreciation, badges, and flexible non-monetary rewards can support employee motivation and engagement.
 
 ## Run locally
 
@@ -56,4 +56,4 @@ React, JavaScript, Vite, Tailwind CSS, Lucide React, React Router DOM, Recharts,
 - Employee dashboard trophy photograph by Nataliya Vaitkevich. [Pexels photograph](https://www.pexels.com/photo/a-medal-beside-the-trophy-6532371/)
 - HR overview library photograph by Bree Anne. [Unsplash photograph](https://unsplash.com/photos/a-large-library-filled-with-lots-of-books-m7F6iPPYlag)
 
-Kudos360 is independent of Lovely Professional University’s official platforms. All employee records, reward policies, and reward values are fictional. All redemptions are simulated.
+RECOGNIFY is independent of Lovely Professional University’s official platforms. All employee records, reward policies, and reward values are fictional. All redemptions are simulated.

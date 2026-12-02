@@ -1,3 +1,4 @@
+// Keep reading existing demo records after the rebrand.
 export const storageKey = 'kudos360-demo-v1'
 
 export function readDemoData() {

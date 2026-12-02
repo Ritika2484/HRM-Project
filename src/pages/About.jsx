@@ -1,4 +1,5 @@
 import { BookOpen, GraduationCap, HeartHandshake, LibraryBig, Scale, ShieldCheck, Sparkles, Target, TrendingUp, Users } from 'lucide-react'
+import { brandName } from '../components/Brand.jsx'
 import { IconTile, PageHeading, SectionHeading } from '../components/ui.jsx'
 
 const concepts = [
@@ -18,7 +19,7 @@ export default function About() {
       <section className="card panel about-intro">
         <IconTile icon={GraduationCap} size={29} />
         <div>
-          <h2>Kudos360 – Employee Rewards &amp; Recognition System</h2>
+          <h2>{brandName} – Employee Rewards &amp; Recognition System</h2>
           <dl><div><dt>Course</dt><dd>HRM204 – Compensation Management</dd></div><div><dt>Institution</dt><dd>Lovely Professional University</dd></div></dl>
         </div>
       </section>
@@ -33,7 +34,7 @@ export default function About() {
         </div>
       </section>
       <aside className="form-summary about-disclaimer">
-        <IconTile icon={ShieldCheck} /><div><strong>Academic prototype</strong><p>Kudos360 is inspired by HRM research and is independent of Lovely Professional University’s official platforms. Employee records, reward policies, and reward values are fictional. The app includes no confidential survey responses.</p></div>
+        <IconTile icon={ShieldCheck} /><div><strong>Academic prototype</strong><p>{brandName} is inspired by HRM research and is independent of Lovely Professional University’s official platforms. Employee records, reward policies, and reward values are fictional. The app includes no confidential survey responses.</p></div>
       </aside>
     </div>
   )

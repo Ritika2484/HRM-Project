@@ -1,6 +1,7 @@
-import { lazy, StrictMode, Suspense } from 'react'
+import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { StartupLoader } from './components/Brand.jsx'
 import Shell from './components/Shell.jsx'
 import { KudosProvider } from './context/KudosContext.jsx'
 import './styles.css'
@@ -21,7 +22,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <HashRouter>
       <KudosProvider>
-        <Suspense fallback={<p className="page-loading" role="status">Loading Kudos360…</p>}>
+        <StartupLoader>
           <Routes>
             <Route element={<Shell key="employee" />}>
               <Route index element={<Dashboard />} />
@@ -41,7 +42,7 @@ createRoot(document.getElementById('root')).render(
               <Route path="*" element={<Navigate to="/hr" replace />} />
             </Route>
           </Routes>
-        </Suspense>
+        </StartupLoader>
       </KudosProvider>
     </HashRouter>
   </StrictMode>,

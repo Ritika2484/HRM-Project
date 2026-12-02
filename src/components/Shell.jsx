@@ -3,11 +3,12 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   Award, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, CircleHelp, ClipboardCheck,
   Gift, HeartHandshake, LayoutDashboard, Menu, MessageSquareHeart, PanelLeftClose, PanelLeftOpen,
-  Repeat2, Settings2, ShieldCheck, Sparkles, Users, X,
+  Repeat2, Settings2, ShieldCheck, Users, X,
 } from 'lucide-react'
 import { useKudos } from '../context/KudosContext.jsx'
 import { categoryById } from '../data/catalog.js'
 import { shortDate } from '../utils/metrics.js'
+import { brandName, BrandMark } from './Brand.jsx'
 import { Avatar, EmptyState, IconTile, Toasts } from './ui.jsx'
 
 const employeeLinks = [
@@ -44,7 +45,7 @@ export default function Shell() {
   const profile = isAdmin ? { name: 'HR Administrator', initials: 'HR', tone: 'violet' } : employee
 
   useEffect(() => {
-    document.title = `${current.label} | Kudos360`
+    document.title = `${current.label} | ${brandName}`
     window.scrollTo(0, 0)
   }, [pathname, current.label])
 
@@ -85,9 +86,9 @@ export default function Shell() {
       {mobileMenu && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setMobileMenu(false)} />}
       <aside className="sidebar">
         <div className="brand-row">
-          <NavLink to={home} className="brand" title={workspaceName} aria-label={`Kudos360 ${workspaceName}`} onClick={closeMenus}>
-            <span className="brand-mark">{isAdmin ? <ShieldCheck size={23} strokeWidth={2.1} /> : <Sparkles size={23} strokeWidth={2.1} />}</span>
-            <span className="sidebar-copy"><strong>Kudos<span>360</span></strong><small>{isAdmin ? 'HR Workspace' : 'Rewards & Recognition'}</small></span>
+          <NavLink to={home} className="brand" title={workspaceName} aria-label={`${brandName} ${workspaceName}`} onClick={closeMenus}>
+            <BrandMark />
+            <span className="sidebar-copy"><strong>{brandName}</strong><small>{isAdmin ? 'HR Workspace' : 'Rewards & Recognition'}</small></span>
           </NavLink>
           <button className="icon-button mobile-close" aria-label="Close menu" onClick={() => setMobileMenu(false)}><X size={21} /></button>
         </div>
@@ -158,7 +159,7 @@ export default function Shell() {
         </header>
 
         <main className="main-content" id="main-content" tabIndex={-1}><Outlet /></main>
-        <footer className="workspace-footer"><span>Kudos360 · Employee Rewards &amp; Recognition</span><span>HRM204 Academic Prototype</span></footer>
+        <footer className="workspace-footer"><span>{brandName} · Employee Rewards &amp; Recognition</span><span>HRM204 Academic Prototype</span></footer>
       </div>
       <Toasts />
     </div>
