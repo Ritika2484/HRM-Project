@@ -2,9 +2,13 @@ import { lazy, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { StartupLoader } from './components/Brand.jsx'
+import { AchievementCelebrations } from './components/Celebrations.jsx'
 import Shell from './components/Shell.jsx'
 import { KudosProvider } from './context/KudosContext.jsx'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/plus-jakarta-sans'
 import './styles.css'
+import './experience.css'
 
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'))
 const GiveRecognition = lazy(() => import('./pages/GiveRecognition.jsx'))
@@ -42,6 +46,7 @@ createRoot(document.getElementById('root')).render(
               <Route path="*" element={<Navigate to="/hr" replace />} />
             </Route>
           </Routes>
+          <AchievementCelebrations />
         </StartupLoader>
       </KudosProvider>
     </HashRouter>

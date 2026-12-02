@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useMatch } from 'react-router-dom'
-import { currentEmployeeId } from '../data/catalog.js'
+import { badges, currentEmployeeId } from '../data/catalog.js'
 import { createDemoData } from '../data/demo.js'
 import { applyAction } from '../utils/actions.js'
 import { readDemoData, saveDemoData, storageKey } from '../utils/storage.js'
@@ -16,6 +16,7 @@ export function KudosProvider({ children }) {
   const snapshot = useRef(data)
   const isAdmin = Boolean(useMatch('/hr/*'))
   const [toasts, setToasts] = useState([])
+  const [achievements, setAchievements] = useState([])
 
   useEffect(() => {
     function updateFromStorage(event) {
@@ -46,6 +47,10 @@ export function KudosProvider({ children }) {
     setToasts((previous) => previous.filter((item) => item.id !== id))
   }
 
+  function dismissAchievement() {
+    setAchievements((previous) => previous.slice(1))
+  }
+
   async function run(action) {
     function commit() {
       const latest = readDemoData() ?? snapshot.current
@@ -57,6 +62,15 @@ export function KudosProvider({ children }) {
       saveDemoData(result.data)
       snapshot.current = result.data
       setData(result.data)
+      if (action.type === 'review' && action.approve) {
+        const { recipientId } = latest.nominations.find((item) => item.id === action.nominationId)
+        const before = latest.employees.find((person) => person.id === recipientId)
+        const after = result.data.employees.find((person) => person.id === recipientId)
+        const newlyEarned = after.earnedBadges.filter(({ id }) => !before.earnedBadges.some((item) => item.id === id))
+        if (newlyEarned.length) setAchievements((previous) => [...previous, ...newlyEarned.map(({ id }) => ({
+          key: `${action.nominationId}-${id}`, badge: badges.find((badge) => badge.id === id), employeeName: after.name,
+        }))])
+      }
       if (result.message) toast(result.message)
       return true
     }
@@ -78,7 +92,7 @@ export function KudosProvider({ children }) {
   return (
     <KudosContext.Provider value={{
       data, employees, approved, pending, employee: employees[currentEmployeeId],
-      isAdmin, run, toast, toasts, dismissToast,
+      isAdmin, run, toast, toasts, dismissToast, achievements, dismissAchievement,
     }}>
       {children}
     </KudosContext.Provider>

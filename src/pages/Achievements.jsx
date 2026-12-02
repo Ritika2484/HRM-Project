@@ -1,8 +1,12 @@
-import { Award, Check, Lock } from 'lucide-react'
-import { IconTile, PageHeading, Progress } from '../components/ui.jsx'
+import { Award } from 'lucide-react'
+import awardsPhoto from '../assets/recognition-trophy.jpg'
+import trophy from '../assets/art/trophy.png'
+import trophyAnimation from '../assets/art/trophy.json?url'
+import AchievementBadge from '../components/AchievementBadge.jsx'
+import { FloatingArt, HeroBanner, ProgressRing } from '../components/Experience.jsx'
+import { IconTile } from '../components/ui.jsx'
 import { useKudos } from '../context/KudosContext.jsx'
-import { categoryById } from '../data/catalog.js'
-import { getBadges, shortDate } from '../utils/metrics.js'
+import { getBadges } from '../utils/metrics.js'
 
 export default function Achievements() {
   const { approved, employee } = useKudos()
@@ -11,27 +15,16 @@ export default function Achievements() {
 
   return (
     <div className="page-flow">
-      <PageHeading title="Achievements" description="Collect badges for approved recognitions across your faculty work." />
+      <HeroBanner title="Achievements" image={awardsPhoto} variant="achievements"
+        label="Your badge collection" icon={Award} description="Collect badges for approved recognitions across teaching, research, and campus life."
+        art={<FloatingArt image={trophy} animation={trophyAnimation} className="hero-medal-art" loop={false} />} />
       <section className="card achievement-summary">
         <IconTile icon={Award} tone="amber" />
         <div><h2>{earned} of {badges.length} badges earned</h2><p>Each badge below shows the recognition you need to unlock it.</p></div>
-        <Progress value={Math.round(earned / badges.length * 100)} label="Badge collection progress" />
+        <ProgressRing value={Math.round(earned / badges.length * 100)} label="Badge collection progress" />
       </section>
       <div className="catalog-grid">
-        {badges.map((badge) => (
-          <article className={`card catalog-card badge-card ${badge.unlockedAt ? '' : 'badge-locked'}`} key={badge.id}>
-            <div className="catalog-top">
-              <IconTile icon={badge.icon} tone={badge.unlockedAt ? badge.tone : 'gray'} size={28} />
-              <span className={`status-pill ${badge.unlockedAt ? 'status-approved' : 'status-locked'}`}>
-                {badge.unlockedAt ? <Check size={14} /> : <Lock size={13} />} {badge.unlockedAt ? 'Unlocked' : 'Locked'}
-              </span>
-            </div>
-            <h2>{badge.name}</h2><p>{badge.description}</p>
-            <p className="badge-criteria">Receive {badge.target} approved recognitions {badge.id === 'excellence' ? 'across any category' : `in ${categoryById[badge.id].name}`}.</p>
-            <div className="badge-progress"><span>{badge.unlockedAt ? `Unlocked ${shortDate(badge.unlockedAt)}` : 'Progress'}</span><strong>{Math.min(badge.progress, badge.target)}/{badge.target}</strong></div>
-            <Progress value={badge.percent} label={badge.name} />
-          </article>
-        ))}
+        {badges.map((badge) => <AchievementBadge badge={badge} key={badge.id} />)}
       </div>
     </div>
   )

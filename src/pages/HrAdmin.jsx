@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   Check, ClipboardCheck, Coins, RotateCcw, Search, UserRoundPlus, Users, X,
 } from 'lucide-react'
-import { Avatar, EmptyState, IconTile, Modal, PageHeading, SectionHeading } from '../components/ui.jsx'
+import { Avatar, EmptyState, IconTile, Modal, PageHeading, SectionHeading, Select } from '../components/ui.jsx'
 import { useKudos } from '../context/KudosContext.jsx'
 import { badges, categoryById } from '../data/catalog.js'
 import { formatPoints, fullDate } from '../utils/metrics.js'
@@ -10,6 +11,7 @@ import { formatPoints, fullDate } from '../utils/metrics.js'
 export function HrNominations() {
   const { data, pending, employees, run } = useKudos()
   const [reviewing, setReviewing] = useState('')
+  const reduced = useReducedMotion()
   const past = data.nominations.filter((item) => item.status !== 'pending').sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt)).slice(0, 6)
 
   async function review(nominationId, approve) {
@@ -25,11 +27,12 @@ export function HrNominations() {
         <SectionHeading title="Pending nominations" description="Approval credits the recipient and publishes the recognition.">
           <span className="hr-count">{pending.length} pending</span>
         </SectionHeading>
-        {pending.length ? <div className="nomination-list">{pending.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)).map((item) => {
+        {pending.length ? <div className="nomination-list"><AnimatePresence initial={false}>{pending.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)).map((item) => {
           const category = categoryById[item.categoryId]
           const recipient = employees[item.recipientId]
           return (
-            <article className="nomination" key={item.id}>
+            <motion.article className="nomination" key={item.id} layout={!reduced}
+              exit={reduced ? undefined : { opacity: 0, x: -5 }} transition={{ duration: .17 }}>
               <div className="post-byline"><Avatar person={recipient} /><div><h3>{recipient.name}</h3><p className="muted">Nominated by {employees[item.senderId].name} · {fullDate(item.createdAt)}</p></div></div>
               <div className="nomination-context"><span className={`category-chip tone-${category.tone}`}>{category.name}</span><span className="points-pill">+{formatPoints(item.points)} pts</span></div>
               <p className="post-message">{item.message}</p>
@@ -37,9 +40,9 @@ export function HrNominations() {
                 <button className="button button-secondary" disabled={Boolean(reviewing)} onClick={() => review(item.id, false)}><X size={16} /> Reject</button>
                 <button className="button button-primary" disabled={Boolean(reviewing)} onClick={() => review(item.id, true)}><Check size={16} /> Approve</button>
               </div>
-            </article>
+            </motion.article>
           )
-        })}</div> : <EmptyState title="No pending nominations" detail="New peer nominations will appear here for review." icon={ClipboardCheck} />}
+        })}</AnimatePresence></div> : <EmptyState title="No pending nominations" detail="New peer nominations will appear here for review." icon={ClipboardCheck} />}
       </section>
       <section className="card panel hr-panel">
         <SectionHeading title="Recent decisions" description="The six most recent approvals and rejections." />
@@ -58,12 +61,15 @@ export function HrNominations() {
 export function HrEmployees() {
   const { data, employees, run } = useKudos()
   const [query, setQuery] = useState('')
+  const [department, setDepartment] = useState('')
   const [selected, setSelected] = useState(null)
   const [points, setPoints] = useState('')
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
   const search = query.trim().toLowerCase()
-  const filtered = data.employees.filter((person) => [person.name, person.department].some((value) => value.toLowerCase().includes(search)))
+  const departments = [...new Set(data.employees.map((person) => person.department))].sort()
+  const filtered = data.employees.filter((person) => (!department || person.department === department) &&
+    [person.name, person.department].some((value) => value.toLowerCase().includes(search)))
   const recentAwards = data.transactions.filter((item) => item.type === 'manual').sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5)
 
   function openAward(person) {
@@ -85,7 +91,12 @@ export function HrEmployees() {
       <section className="card panel hr-panel">
         <div className="directory-filters">
           <label className="search-field employee-search"><Search size={18} /><input aria-label="Search employees by name or department" type="search" value={query} placeholder="Search name or department…" onChange={(event) => setQuery(event.target.value)} /></label>
-          <span className="hr-count" role="status">{filtered.length} of {data.employees.length} faculty</span>
+          <div className="directory-filter-tools">
+            <Select aria-label="Filter by department" value={department} onChange={(event) => setDepartment(event.target.value)}>
+              <option value="">All departments</option>{departments.map((name) => <option key={name}>{name}</option>)}
+            </Select>
+            <span className="hr-count" role="status">{filtered.length} of {data.employees.length} faculty</span>
+          </div>
         </div>
         {filtered.length ? <div className="table-scroll"><table>
           <thead><tr><th>Faculty member</th><th>Department</th><th>Points</th><th>Achievements</th><th><span className="sr-only">Action</span></th></tr></thead>
@@ -107,7 +118,7 @@ export function HrEmployees() {
           <li key={item.id}><IconTile icon={Coins} /><div><strong>{employees[item.employeeId].name}</strong><small>{item.reason} · {fullDate(item.createdAt)}</small></div><span className="points-pill">+{formatPoints(item.points)} pts</span></li>
         ))}</ul> : <EmptyState title="No manual awards" detail="Performance points will appear here." icon={Coins} />}
       </section>
-      {selected && <Modal title="Award performance points" onClose={() => { if (!saving) setSelected(null) }}>
+      {selected && <Modal title="Award performance points" canClose={!saving} onClose={() => setSelected(null)}>
         <p>Award points to <strong>{selected.name}</strong>.</p>
         <form className="form-stack modal-form" onSubmit={submitAward}>
           <label className="field"><span>Points (1–10,000)</span><input type="number" required min={1} max={10000} step={1} value={points} onChange={(event) => setPoints(event.target.value)} /></label>
@@ -140,7 +151,7 @@ export function HrSettings() {
         </div>
         <button className="button button-danger-outline" onClick={() => setResetOpen(true)}><RotateCcw size={16} /> Reset demo data</button>
       </section>
-      {resetOpen && <Modal title="Reset demo data?" onClose={() => { if (!saving) setResetOpen(false) }}>
+      {resetOpen && <Modal title="Reset demo data?" canClose={!saving} onClose={() => setResetOpen(false)}>
         <p>This replaces saved nominations, point awards, likes, comments, and redemptions with the original fictional records.</p>
         <div className="modal-actions"><button className="button button-secondary" disabled={saving} onClick={() => setResetOpen(false)}>Cancel</button><button className="button button-danger" disabled={saving} onClick={reset}>Reset demo data</button></div>
       </Modal>}

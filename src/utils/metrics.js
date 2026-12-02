@@ -26,6 +26,17 @@ export function getBalance(transactions, employeeId) {
   return transactions.reduce((balance, entry) => balance + (entry.employeeId === employeeId ? entry.points : 0), 0)
 }
 
+export function featuredRecognition(approved) {
+  const now = Date.now()
+  const recent = approved.filter(({ reviewedAt }) => {
+    const age = now - new Date(reviewedAt).getTime()
+    return age >= 0 && age <= 7 * 24 * 60 * 60 * 1000
+  })
+  const post = [...(recent.length ? recent : approved)]
+    .sort((a, b) => b.points - a.points || b.reviewedAt.localeCompare(a.reviewedAt))[0]
+  return { post, isRecent: recent.length > 0 }
+}
+
 export function recognitionByDepartment(employees, approved) {
   const departments = new Map()
   const employeeDepartments = new Map()

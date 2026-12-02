@@ -9,6 +9,7 @@ import { useKudos } from '../context/KudosContext.jsx'
 import { categoryById } from '../data/catalog.js'
 import { shortDate } from '../utils/metrics.js'
 import { brandName, BrandMark } from './Brand.jsx'
+import { AnimatedPage } from './Experience.jsx'
 import { Avatar, EmptyState, IconTile, Toasts } from './ui.jsx'
 
 const employeeLinks = [
@@ -158,7 +159,7 @@ export default function Shell() {
           )}
         </header>
 
-        <main className="main-content" id="main-content" tabIndex={-1}><Outlet /></main>
+        <main className="main-content" id="main-content" tabIndex={-1}><AnimatedPage key={pathname}><Outlet /></AnimatedPage></main>
         <footer className="workspace-footer"><span>{brandName} · Employee Rewards &amp; Recognition</span><span>HRM204 Academic Prototype</span></footer>
       </div>
       <Toasts />

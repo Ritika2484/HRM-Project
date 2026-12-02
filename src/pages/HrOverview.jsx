@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Award, CalendarDays, ChartNoAxesCombined, ClipboardCheck, Clock3, Coins, Gift, ShieldCheck, Users } from 'lucide-react'
-import library from '../assets/library.webp'
-import { Avatar, EmptyState, SectionHeading, StatCard } from '../components/ui.jsx'
+import analyticsPhoto from '../assets/analytics.webp'
+import { HeroBanner } from '../components/Experience.jsx'
+import { Avatar, EmptyState, IconTile, SectionHeading, StatCard } from '../components/ui.jsx'
 import { useKudos } from '../context/KudosContext.jsx'
 import { categoryById } from '../data/catalog.js'
 import { formatPoints, recognitionByDepartment, shortDate } from '../utils/metrics.js'
@@ -13,21 +14,17 @@ export default function HrOverview() {
   const queue = pending.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3)
   const departments = recognitionByDepartment(data.employees, approved)
   const largestCount = departments[0]?.value || 1
+  const recentApprovals = approved.toSorted((a, b) => b.reviewedAt.localeCompare(a.reviewedAt)).slice(0, 5)
 
   return (
     <div className="page-flow hr-page">
-      <section className="hr-hero">
-        <img src={library} alt="" />
-        <div className="hr-hero-content">
-          <span className="hr-eyebrow"><ShieldCheck size={16} /> HUMAN RESOURCES</span>
-          <h1>Recognition overview</h1>
-          <p>Review faculty nominations and see how recognition and rewards are shared across departments.</p>
-          <div className="hero-actions">
-            <Link className="button button-light" to="/hr/nominations"><ClipboardCheck size={18} /> Review nominations</Link>
-            <Link className="button button-hero-secondary" to="/hr/analytics"><ChartNoAxesCombined size={17} /> View analytics</Link>
-          </div>
+      <HeroBanner title="Recognition overview" label="Human resources" icon={ShieldCheck} image={analyticsPhoto}
+        variant="admin" description="Review faculty nominations and see how recognition and rewards are shared across departments.">
+        <div className="hero-actions">
+          <Link className="button button-light" to="/hr/nominations"><ClipboardCheck size={18} /> Review nominations</Link>
+          <Link className="button button-hero-secondary" to="/hr/analytics"><ChartNoAxesCombined size={17} /> View analytics</Link>
         </div>
-      </section>
+      </HeroBanner>
 
       <section className="hr-metrics" aria-labelledby="hr-metrics-heading">
         <div className="snapshot-heading">
@@ -37,10 +34,10 @@ export default function HrOverview() {
         <div className="stat-grid hr-stats">
           <StatCard label="Pending nominations" value={pending.length} icon={Clock3} tone="amber" />
           <StatCard label="Approved recognitions" value={approved.length} icon={ClipboardCheck} tone="teal" />
-          <StatCard label="Points awarded" value={formatPoints(awarded)} icon={Coins} />
+          <StatCard label="Points awarded" value={awarded} icon={Coins} />
           <StatCard label="Faculty members" value={data.employees.length} icon={Users} tone="blue" />
           <StatCard label="Rewards redeemed" value={data.redemptions.length} icon={Gift} tone="pink" />
-          <StatCard label="Badges earned" value={badgesEarned} icon={Award} />
+          <StatCard label="Badges earned" value={badgesEarned} icon={Award} tone="amber" />
         </div>
       </section>
 
@@ -74,6 +71,17 @@ export default function HrOverview() {
           </ul>
         </section>
       </div>
+      <section className="card panel timeline-panel">
+        <SectionHeading title="Recent approvals" description="Recognition that has just been credited to the faculty." />
+        {recentApprovals.length ? <ul className="activity-list recognition-timeline">
+          {recentApprovals.map((item) => {
+            const category = categoryById[item.categoryId]
+            return <li key={item.id}><IconTile icon={category.icon} tone={category.tone} /><div>
+              <strong>{employees[item.recipientId].name}</strong><small>{category.name} · {shortDate(item.reviewedAt)}</small>
+            </div><span className="points-pill">+{formatPoints(item.points)} pts</span></li>
+          })}
+        </ul> : <EmptyState title="No approvals yet" detail="Approved nominations will appear here." icon={ClipboardCheck} />}
+      </section>
     </div>
   )
 }

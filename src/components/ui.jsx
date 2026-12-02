@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
   Award, BookOpen, CalendarDays, CheckCircle2, ChevronDown, CircleAlert, Coffee, Component, FlaskConical,
   Gift, Globe, GraduationCap, Heart, Lightbulb, Sparkles, Star, Users, X,
 } from 'lucide-react'
 import { useKudos } from '../context/KudosContext.jsx'
+import AnimatedCounter from './AnimatedCounter.jsx'
 
 const icons = {
   research: FlaskConical, teaching: Star, mentoring: GraduationCap, teamwork: Users,
@@ -40,9 +42,9 @@ export function SectionHeading({ title, description, children }) {
 
 export function StatCard({ label, value, detail, icon, tone }) {
   return (
-    <article className="card stat">
+    <article className={`card stat tone-${tone ?? 'violet'}`}>
       <IconTile icon={icon} tone={tone} />
-      <div className="stat-body"><p>{label}</p><strong>{value}</strong></div>
+      <div className="stat-body"><p>{label}</p><strong><AnimatedCounter value={value} /></strong></div>
       {detail && <small>{detail}</small>}
     </article>
   )
@@ -62,22 +64,36 @@ export function Select({ children, ...props }) {
   return <span className="select-wrap"><select {...props}>{children}</select><ChevronDown size={16} aria-hidden="true" /></span>
 }
 
-export function Modal({ title, children, onClose }) {
+export function Modal({ title, children, onClose, canClose = true }) {
   const dialog = useRef(null)
+  const timer = useRef(null)
+  const [closing, setClosing] = useState(false)
+  const reduced = useReducedMotion()
   useEffect(() => {
-    dialog.current.showModal()
+    if (!dialog.current.open) dialog.current.showModal()
+    return () => window.clearTimeout(timer.current)
   }, [])
+
+  function requestClose() {
+    if (!canClose || closing) return
+    if (reduced) {
+      onClose()
+      return
+    }
+    setClosing(true)
+    timer.current = window.setTimeout(onClose, 150)
+  }
 
   return (
     <dialog
       ref={dialog}
-      className="modal"
+      className={`modal ${closing ? 'modal-closing' : ''}`}
       aria-labelledby="modal-title"
-      onCancel={(event) => { event.preventDefault(); onClose() }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
+      onCancel={(event) => { event.preventDefault(); requestClose() }}
+      onClick={(event) => { if (event.target === event.currentTarget) requestClose() }}
     >
-      <div className="modal-inner">
-        <div className="modal-heading"><h2 id="modal-title">{title}</h2><button type="button" className="icon-button" onClick={onClose} aria-label="Close dialog" autoFocus><X size={19} /></button></div>
+      <div className="modal-inner" inert={closing}>
+        <div className="modal-heading"><h2 id="modal-title">{title}</h2><button type="button" className="icon-button" onClick={requestClose} disabled={!canClose || closing} aria-label="Close dialog" autoFocus><X size={19} /></button></div>
         {children}
       </div>
     </dialog>
@@ -86,14 +102,19 @@ export function Modal({ title, children, onClose }) {
 
 export function Toasts() {
   const { toasts, dismissToast } = useKudos()
+  const reduced = useReducedMotion()
   return (
     <div className="toast-stack">
+      <AnimatePresence initial={false}>
       {toasts.map(({ id, message, type }) => (
-        <div key={id} className={`toast toast-${type}`} role={type === 'error' ? 'alert' : 'status'}>
+        <motion.div key={id} className={`toast toast-${type}`} role={type === 'error' ? 'alert' : 'status'}
+          initial={reduced ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }}
+          exit={reduced ? undefined : { opacity: 0, y: 5 }} transition={{ duration: reduced ? 0 : .18 }}>
           {type === 'error' ? <CircleAlert size={21} /> : <CheckCircle2 size={21} />}
           <span>{message}</span><button type="button" aria-label="Dismiss notification" onClick={() => dismissToast(id)}><X size={17} /></button>
-        </div>
+        </motion.div>
       ))}
+      </AnimatePresence>
     </div>
   )
 }

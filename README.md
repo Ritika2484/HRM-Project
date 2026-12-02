@@ -40,7 +40,7 @@ The **About Project** page connects the workflow to Adams’ Equity Theory, Herz
 
 ## Technology and source structure
 
-React, JavaScript, Vite, Tailwind CSS, Lucide React, React Router DOM, Recharts, React Context, and the browser’s LocalStorage API. Role switching is a demo control and requires no account. Each browser saves its own local copy of the demo.
+React, JavaScript, Vite, Tailwind CSS, Lucide React, React Router DOM, Recharts, React Context, and the browser’s LocalStorage API. Motion handles transitions, Lottie React plays the included illustrations, CountUp animates totals, and Canvas Confetti marks successful actions. Inter and Plus Jakarta Sans are bundled locally. Each browser saves its own local copy of the demo, and role switching requires no account.
 
 | Folder | Contents |
 | --- | --- |
@@ -49,11 +49,14 @@ React, JavaScript, Vite, Tailwind CSS, Lucide React, React Router DOM, Recharts,
 | `src/data` | Fictional faculty records and the recognition, badge, and reward catalogues |
 | `src/context` | Shared browser state and action dispatch |
 | `src/utils` | Validation, point and badge calculations, and persistence |
-| `src/assets` | Locally bundled dashboard photographs |
+| `src/assets` | Locally bundled photographs, illustrations, and Lottie files |
 
-## Photo credits
+## Asset credits
 
-- Employee dashboard trophy photograph by Nataliya Vaitkevich. [Pexels photograph](https://www.pexels.com/photo/a-medal-beside-the-trophy-6532371/)
-- HR overview library photograph by Bree Anne. [Unsplash photograph](https://unsplash.com/photos/a-large-library-filled-with-lots-of-books-m7F6iPPYlag)
+- Dashboard workplace photo and Give Recognition photo by Kampus Production. [Dashboard photo](https://www.pexels.com/photo/photograph-of-colleagues-doing-a-high-five-6248953/) · [Give Recognition photo](https://www.pexels.com/photo/happy-office-workers-making-high-five-gesture-8204386/)
+- Recognition Wall photo by Edmond Dantès and Achievements photo by Nataliya Vaitkevich. [Recognition Wall photo](https://www.pexels.com/photo/people-doing-high-five-8553863/) · [Achievements photo](https://www.pexels.com/photo/a-medal-beside-the-trophy-6532371/)
+- [Rewards Store photo](https://www.pexels.com/photo/wrapped-gift-boxes-with-ribbons-on-table-1303080/) · [HR overview photo](https://www.pexels.com/photo/a-person-using-a-laptop-to-look-at-graphs-7693758/) · [About photo by Bree Anne](https://unsplash.com/photos/a-large-library-filled-with-lots-of-books-m7F6iPPYlag)
+- Reward card photos from Pexels. [Coffee](https://www.pexels.com/photo/312418/) · [Voucher](https://www.pexels.com/photo/wrapped-gift-box-with-brown-ribbon-9303380/) · [Books](https://www.pexels.com/photo/stacked-books-2228587/) · [Course](https://www.pexels.com/photo/a-young-woman-taking-an-online-class-while-sitting-on-a-bed-8472985/) · [Conference](https://www.pexels.com/photo/group-of-people-standing-inside-room-2608517/) · [Lab](https://www.pexels.com/photo/2280571/) · [Leave](https://www.pexels.com/photo/tropical-beach-with-palm-trees-and-white-sand-33836950/)
+- 3D objects and animations from Microsoft Fluent Emoji and Google Noto Animated Emoji. [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) · [Noto Animated Emoji](https://googlefonts.github.io/noto-emoji-animation/) · [Bundled licenses](public/licenses)
 
 RECOGNIFY is independent of Lovely Professional University’s official platforms. All employee records, reward policies, and reward values are fictional. All redemptions are simulated.
