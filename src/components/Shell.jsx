@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
-  Award, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, CircleHelp, ClipboardCheck,
+  Award, Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, ClipboardCheck,
   Gift, HeartHandshake, LayoutDashboard, Menu, MessageSquareHeart, PanelLeftClose, PanelLeftOpen,
-  Repeat2, Settings2, ShieldCheck, Users, X,
+  Repeat2, Settings2, Users, X,
 } from 'lucide-react'
 import { useKudos } from '../context/KudosContext.jsx'
 import { categoryById } from '../data/catalog.js'
@@ -18,8 +18,6 @@ const employeeLinks = [
   { to: '/wall', label: 'Recognition Wall', icon: MessageSquareHeart },
   { to: '/achievements', label: 'Achievements', icon: Award },
   { to: '/rewards', label: 'Rewards Store', icon: Gift },
-  { to: '/hr', label: 'HR Admin', icon: ShieldCheck },
-  { to: '/about', label: 'About Project', icon: CircleHelp },
 ]
 
 const adminLinks = [
@@ -42,13 +40,14 @@ export default function Shell() {
   const switchTo = isAdmin ? '/' : '/hr'
   const switchLabel = isAdmin ? 'Switch to Employee' : 'Switch to HR Admin'
   const workspaceName = isAdmin ? 'HR Workspace' : 'Employee Workspace'
-  const current = links.find((link) => link.to === (pathname.toLowerCase().replace(/\/$/, '') || '/')) ?? links[0]
+  const pagePath = pathname.toLowerCase().replace(/\/$/, '') || '/'
+  const pageLabel = pagePath === '/about' ? 'About Project' : (links.find((link) => link.to === pagePath) ?? links[0]).label
   const profile = isAdmin ? { name: 'HR Administrator', initials: 'HR', tone: 'violet' } : employee
 
   useEffect(() => {
-    document.title = `${current.label} | ${brandName}`
+    document.title = `${pageLabel} | ${brandName}`
     window.scrollTo(0, 0)
-  }, [pathname, current.label])
+  }, [pathname, pageLabel])
 
   useEffect(() => {
     if (!popover && !mobileMenu) return
@@ -96,15 +95,12 @@ export default function Shell() {
 
         <nav className="sidebar-nav" aria-label={workspaceName}>
           <p className="nav-label sidebar-copy">{isAdmin ? 'ADMINISTRATION' : 'WORKSPACE'}</p>
-          {links.map(({ to, label, icon: Icon }, index) => (
-            <div className={!isAdmin && index === 5 ? 'nav-entry nav-settings-start' : 'nav-entry'} key={to}>
-              {!isAdmin && index === 5 && <p className="nav-label nav-label-second sidebar-copy">SETTINGS</p>}
-              <NavLink to={to} end className="nav-link" title={label} onClick={closeMenus}
-                aria-label={to === '/hr/nominations' && pending.length ? `${label} (${pending.length} pending)` : label}>
-                <Icon size={19} strokeWidth={1.8} /><span className="sidebar-copy">{label}</span>
-                {to === '/hr/nominations' && pending.length > 0 && <span className="nav-count sidebar-copy" aria-hidden="true">{pending.length}</span>}
-              </NavLink>
-            </div>
+          {links.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end className="nav-link" title={label} onClick={closeMenus}
+              aria-label={to === '/hr/nominations' && pending.length ? `${label} (${pending.length} pending)` : label}>
+              <Icon size={19} strokeWidth={1.8} /><span className="sidebar-copy">{label}</span>
+              {to === '/hr/nominations' && pending.length > 0 && <span className="nav-count sidebar-copy" aria-hidden="true">{pending.length}</span>}
+            </NavLink>
           ))}
         </nav>
 
@@ -123,7 +119,7 @@ export default function Shell() {
             <button className="icon-button mobile-menu" aria-label="Open menu" aria-expanded={mobileMenu} onClick={() => setMobileMenu(true)}><Menu size={22} /></button>
             <span className="breadcrumb-divider" />
             <span className="breadcrumb-root">{workspaceName}</span><ChevronRight className="breadcrumb-root" size={14} />
-            <strong>{current.label}</strong>
+            <strong>{pageLabel}</strong>
           </div>
           <div className="top-actions">
             <button className="icon-button bell-button" aria-label="Notifications" aria-expanded={popover === 'notifications'} onClick={showNotifications}>
